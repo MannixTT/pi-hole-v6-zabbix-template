@@ -1377,7 +1377,7 @@ zabbix_export:
             - tag: component
               value: system
         - uuid: 8d33a9f85a424089812150825e8a451a
-          name: 'Version Core'
+          name: 'Version: Pi-hole Core'
           type: DEPENDENT
           key: pihole.version.core
           delay: '0'
@@ -1396,15 +1396,42 @@ zabbix_export:
           triggers:
             - uuid: e8a2461d76414606bf0c8c26e47c93c6
               expression: 'last(/APP-Pi-hole by HTTP/pihole.version.core,#1)<>last(/APP-Pi-hole by HTTP/pihole.version.core,#2) and length(last(/APP-Pi-hole by HTTP/pihole.version.core))>0'
-              name: 'Core Version has changed'
-              opdata: 'Current value: {ITEM.LASTVALUE1}'
+              name: 'Pi-hole Core version has changed'
+              opdata: 'Current version: {?last(/APP-Pi-hole by HTTP/pihole.version.core,#1)}, Previous version: {?last(/APP-Pi-hole by HTTP/pihole.version.core,#2)}'
               priority: INFO
               manual_close: 'YES'
               tags:
                 - tag: scope
                   value: notice
+        - uuid: 6f6f1e083bcb4941b502cf97ad22cd4d
+          name: 'Version: Core - Latest'
+          type: DEPENDENT
+          key: pihole.version.core.latest
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+               - $.data.padd.version.core.remote.version
+          master_item:
+            key: pihole.get.metrics
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 3dab9605ffaa49e981d46ed721cc66c9
+              expression: 'last(/APP-Pi-hole by HTTP/pihole.version.core)<>last(/APP-Pi-hole by HTTP/pihole.version.core.latest) and length(last(/APP-Pi-hole by HTTP/pihole.version.core))>0'
+              name: 'Pi-hole Core has an update available'
+              description: 'An update is available for Pi-hole Core. To perform them update: Connect to your Pihole host over SSH and run `pihole -up`'
+              opdata: 'Latest Version: {?last(/APP-Pi-hole by HTTP/pihole.version.core.latest)}'
+              priority: WARNING
+              manual_close: 'NO'
+              url: 'https://github.com/pi-hole/pi-hole/releases'
+              url_name: 'Pi-hole Core releases'
+              tags:
+                - tag: scope
+                  value: notice
         - uuid: 2bcf26992b3a44f6a4b3e2c889654276
-          name: 'Version Docker'
+          name: 'Version: Docker Container'
           type: DEPENDENT
           key: pihole.version.docker
           delay: '0'
@@ -1414,7 +1441,7 @@ zabbix_export:
           preprocessing:
             - type: JSONPATH
               parameters:
-                - $.data.padd.version.web.local.version
+                - $.data.padd.version.docker.local
           master_item:
             key: pihole.get.metrics
           tags:
@@ -1423,15 +1450,42 @@ zabbix_export:
           triggers:
             - uuid: ac11f9e37c6b4b82a58b47e14d9e769c
               expression: 'last(/APP-Pi-hole by HTTP/pihole.version.docker,#1)<>last(/APP-Pi-hole by HTTP/pihole.version.docker,#2) and length(last(/APP-Pi-hole by HTTP/pihole.version.docker))>0'
-              name: 'Docker Version has changed'
-              opdata: 'Current value: {ITEM.LASTVALUE1}'
+              name: 'Pi-hole Docker Container version has changed'
+              opdata: 'Current version: {?last(/APP-Pi-hole by HTTP/pihole.version.docker,#1)}, Previous version: {?last(/APP-Pi-hole by HTTP/pihole.version.docker,#2)}'
               priority: INFO
               manual_close: 'YES'
               tags:
                 - tag: scope
                   value: notice
+        - uuid: e2b99fa6ceca4a7fad51885b6fae9e51
+          name: 'Version: Docker Container - Latest'
+          type: DEPENDENT
+          key: pihole.version.docker.latest
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.data.padd.version.docker.remote
+          master_item:
+            key: pihole.get.metrics
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 4447238327674c2e9d604357ebca21b0
+              expression: 'last(/APP-Pi-hole by HTTP/pihole.version.docker)<>last(/APP-Pi-hole by HTTP/pihole.version.docker.latest) and length(last(/APP-Pi-hole by HTTP/pihole.version.docker))>0'
+              name: 'Pi-hole Docker Container has an update available'
+              description: 'An update is available for the Pi-hole Docker Container. Steps to update your Pihole docker container depend on how it has been setup. See the Docker documentation for information.'
+              opdata: 'Latest Version: {?last(/APP-Pi-hole by HTTP/pihole.version.docker.latest)}'
+              priority: WARNING
+              manual_close: 'NO'
+              url: 'https://github.com/pi-hole/docker-pi-hole/releases'
+              url_name: 'Pi-hole Docker Container releases'
+              tags:
+                - tag: scope
+                  value: notice
         - uuid: eeba600c68334be0aeadd9466f8a4f9e
-          name: 'Version FTL'
+          name: 'Version: FTL'
           type: DEPENDENT
           key: pihole.version.ftl
           delay: '0'
@@ -1450,15 +1504,42 @@ zabbix_export:
           triggers:
             - uuid: 55ad14dbd22e439aab633e1f8f2f7cd4
               expression: 'last(/APP-Pi-hole by HTTP/pihole.version.ftl,#1)<>last(/APP-Pi-hole by HTTP/pihole.version.ftl,#2) and length(last(/APP-Pi-hole by HTTP/pihole.version.ftl))>0'
-              name: 'FTL Version has changed'
-              opdata: 'Current value: {ITEM.LASTVALUE1}'
+              name: 'Pi-hole FTL version has changed'
+              opdata: 'Current version: {?last(/APP-Pi-hole by HTTP/pihole.version.ftl,#1)}, Previous version: {?last(/APP-Pi-hole by HTTP/pihole.version.ftl,#2)}'
               priority: INFO
               manual_close: 'YES'
               tags:
                 - tag: scope
                   value: notice
+        - uuid: d9caccfbdbaa4c13ace5258d40b0044e
+          name: 'Version: FTL - Latest'
+          type: DEPENDENT
+          key: pihole.version.ftl.latest
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.data.padd.version.ftl.remote.version
+          master_item:
+            key: pihole.get.metrics
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 00b45f127b5a4dbdb5fb48f3c6d43704
+              expression: 'last(/APP-Pi-hole by HTTP/pihole.version.ftl)<>last(/APP-Pi-hole by HTTP/pihole.version.ftl.latest) and length(last(/APP-Pi-hole by HTTP/pihole.version.ftl))>0'
+              name: 'Pi-hole FTL has an update available'
+              description: 'An update is available for Pi-hole FTL. To perform them update: Connect to your Pihole host over SSH and run `pihole -up`'
+              opdata: 'Latest Version: {?last(/APP-Pi-hole by HTTP/pihole.version.ftl.latest)}'
+              priority: WARNING
+              manual_close: 'NO'
+              url: 'https://github.com/pi-hole/FTL/releases'
+              url_name: 'Pi-hole FTL releases'
+              tags:
+                - tag: scope
+                  value: notice
         - uuid: 95300d09f3634ea9a1d7e27fe48ab060
-          name: 'Version Web'
+          name: 'Version: Web Interface'
           type: DEPENDENT
           key: pihole.version.web
           delay: '0'
@@ -1477,10 +1558,37 @@ zabbix_export:
           triggers:
             - uuid: ba2b2a7a2aef4b68afe083787785da46
               expression: 'last(/APP-Pi-hole by HTTP/pihole.version.web,#1)<>last(/APP-Pi-hole by HTTP/pihole.version.web,#2) and length(last(/APP-Pi-hole by HTTP/pihole.version.web))>0'
-              name: 'Web Version has changed'
-              opdata: 'Current value: {ITEM.LASTVALUE1}'
+              name: 'Pi-hole Web Interface version has changed'
+              opdata: 'Current value: {?last(/APP-Pi-hole by HTTP/pihole.version.web,#1)}, Previous value: {?last(/APP-Pi-hole by HTTP/pihole.version.web,#2)}'
               priority: INFO
               manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: 84a656188e104a998b82df2725424961
+          name: 'Version: Web Interface - Latest'
+          type: DEPENDENT
+          key: pihole.version.web.latest
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.data.padd.version.web.remote.version
+          master_item:
+            key: pihole.get.metrics
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: eb0b6cda2f8a46f29a2fd521b962f0ca
+              expression: 'last(/APP-Pi-hole by HTTP/pihole.version.web)<>last(/APP-Pi-hole by HTTP/pihole.version.web.latest) and length(last(/APP-Pi-hole by HTTP/pihole.version.web))>0'
+              name: 'Pi-hole Web Interface has an update available'
+              description: 'An update is available for the Pi-hole Web Interface. To perform them update: Connect to your Pihole host over SSH and run `pihole -up`'
+              opdata: 'Latest Version: {?last(/APP-Pi-hole by HTTP/pihole.version.web.latest)}'
+              priority: WARNING
+              manual_close: 'NO'
+              url: 'https://github.com/pi-hole/web/releases'
+              url_name: 'Pi-hole Web Interface releases'
               tags:
                 - tag: scope
                   value: notice
